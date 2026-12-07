@@ -11,9 +11,10 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
-    - uses: actions/checkout@v4
+    - name: Checkout code
+      uses: actions/checkout@v4
 
-    - name: Set up Python ${{ matrix.python-version }}
+    - name: Install Python
       uses: actions/setup-python@v2
       with:
         python-version: ${{ matrix.python-version }}
@@ -21,10 +22,11 @@ jobs:
     - name: Install Poetry
       run: curl -sSL https://install.python-poetry.org | python -
 
-    - name: Check dependencies
+    - name: Check prerequisites
       run: make doctor
 
-    - uses: actions/cache@v4
+    - name: Download cache
+      uses: actions/cache@v4
       with:
         path: .venv
         key: ${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('poetry.lock') }}
@@ -32,16 +34,17 @@ jobs:
     - name: Install dependencies
       run: make install
 
-    - name: Test code
+    - name: Run tests
       run: make test
 
     - name: Check code
       run: make check
 
-    - name: Run Demo
+    - name: Run demo
       run: make demo
 
-    - uses: codecov/codecov-action@v7
+    - name: Upload coverage
+      uses: codecov/codecov-action@v7
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         fail_ci_if_error: true
