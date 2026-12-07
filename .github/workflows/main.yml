@@ -41,9 +41,7 @@ jobs:
     - name: Run Demo
       run: make demo
 
-    - name: Upload coverage
-      uses: codecov/codecov-action@v4
-      if: github.event.pull_request.head.repo.fork != true
+    - uses: codecov/codecov-action@v7
       with:
-        fail_ci_if_error: true
         token: ${{ secrets.CODECOV_TOKEN }}
+        fail_ci_if_error: true
