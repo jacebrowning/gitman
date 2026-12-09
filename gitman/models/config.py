@@ -80,6 +80,7 @@ class Config:
         clean: bool = True,
         skip_changes: bool = False,
         skip_default_group: bool = False,
+        shallow: bool = False,
     ) -> int:
         """Download or update the specified dependencies."""
         if depth == 0:
@@ -111,6 +112,7 @@ class Config:
                 fetch=fetch,
                 clean=clean,
                 skip_changes=skip_changes,
+                shallow=shallow,
             )
             assert self.root, f"Missing root: {self}"
             source.create_links(self.root, force=force)
@@ -129,6 +131,7 @@ class Config:
                     clean=clean,
                     skip_changes=skip_changes,
                     skip_default_group=skip_default_group,
+                    shallow=shallow,
                 )
                 common.dedent()
 

@@ -37,6 +37,14 @@ Install will only fetch from the repository if needed. To always fetch, run:
 $ gitman install --fetch
 ```
 
+Limit cloning and fetching to the selected branch, tag, or full commit SHA (bypasses the local cache):
+
+```sh
+$ gitman install --shallow
+```
+
+Only the history and objects of the selected revision are downloaded. Git still receives the names of the remote's branches and tags, which is a small list without any content.
+
 It will leave untracked files alone. To delete them, run:
 
 ```sh
@@ -95,6 +103,12 @@ or to additionally get the latest versions of all nested dependencies, run:
 
 ```sh
 $ gitman update --all
+```
+
+Limit fetching to the selected branch, tag, or full commit SHA:
+
+```sh
+$ gitman update --shallow
 ```
 
 ### Handling Changes

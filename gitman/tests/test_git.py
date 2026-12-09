@@ -1,10 +1,45 @@
 import os
 from unittest.mock import Mock, patch
 
+import pytest
+
 from gitman import git, settings
 from gitman.exceptions import ShellError
 
 from .utils import check_calls
+
+
+class TestIsSha:
+    """Tests for recognizing commit SHAs."""
+
+    def test_is_sha(self):
+        assert git.is_sha("abcdef1")
+        assert git.is_sha("abcdef1234" * 4)
+        assert not git.is_sha("abcdef")
+        assert not git.is_sha("main")
+
+    def test_is_sha_full(self):
+        assert git.is_sha("abcdef1234" * 4, full=True)
+        assert not git.is_sha("abcdef1", full=True)
+
+    def test_is_sha_without_rev(self):
+        assert not git.is_sha(None)
+        assert not git.is_sha("", full=True)
+
+
+class TestIsShallowable:
+    """Tests for the revisions that can be fetched on their own."""
+
+    def test_branch_or_tag(self):
+        assert git.is_shallowable("main")
+
+    def test_full_sha(self):
+        assert git.is_shallowable("abcdef1234" * 4)
+
+    def test_unsupported_revisions(self):
+        assert not git.is_shallowable(None)
+        assert not git.is_shallowable("abcdef1")
+        assert not git.is_shallowable("main@{2015-02-12 18:30:00}")
 
 
 @patch("gitman.git.call")
@@ -53,6 +88,94 @@ class TestGit:
             ],
         )
 
+    @patch("os.path.isdir", Mock(return_value=False))
+    def test_clone_targeted_revision(self, mock_call):
+        """Verify a branch or tag is cloned without unrelated refs or history."""
+        git.clone(
+            "git",
+            "mock.git",
+            "mock/path",
+            cache="cache",
+            rev="mock-revision",
+            shallow=True,
+        )
+        check_calls(
+            mock_call,
+            [
+                "git clone --depth=1 --filter=blob:none --single-branch --branch "
+                "mock-revision mock.git " + os.path.normpath("mock/path"),
+                "git -C "
+                + os.path.normpath("mock/path")
+                + " remote set-branches origin *",
+            ],
+        )
+
+    @patch("os.makedirs")
+    @patch("os.path.isdir", Mock(return_value=True))
+    def test_clone_sparse_targeted_revision(self, _, mock_call):
+        """Verify sparse checkouts fetch only the configured revision."""
+        git.clone(
+            "git",
+            "mock.git",
+            "mock/path",
+            cache="cache",
+            sparse_paths=["src/*"],
+            rev="mock-revision",
+            shallow=True,
+        )
+        check_calls(
+            mock_call,
+            [
+                "git -C mock/path init",
+                "git -C mock/path remote add origin mock.git",
+                "git -C mock/path sparse-checkout init --cone",
+                "git -C mock/path sparse-checkout set src",
+                "git -C mock/path fetch --depth=1 --filter=blob:none "
+                "origin +mock-revision:refs/remotes/origin/mock-revision",
+                "git -C mock/path checkout mock-revision",
+            ],
+        )
+
+    @patch("os.makedirs")
+    def test_clone_shallow_sha(self, _, mock_call):
+        """Verify a full SHA is fetched into a new repository."""
+        git.clone("git", "mock.git", "mock/path", rev="abcdef1234" * 4, shallow=True)
+        check_calls(
+            mock_call,
+            [
+                "git -C mock/path init",
+                "git -C mock/path remote add origin mock.git",
+                "git -C mock/path fetch --depth=1 --filter=blob:none "
+                "origin +"
+                + "abcdef1234" * 4
+                + ":refs/remotes/origin/"
+                + "abcdef1234" * 4,
+                "git -C mock/path checkout " + "abcdef1234" * 4,
+            ],
+        )
+
+    @patch("shutil.rmtree")
+    @patch("os.makedirs")
+    def test_clone_shallow_sha_removes_repository_on_failure(
+        self, _, mock_rmtree, mock_call
+    ):
+        """Verify no half-initialized repository is left if the fetch fails."""
+        mock_call.side_effect = [None, None, ShellError]
+        with pytest.raises(ShellError):
+            git.clone(
+                "git", "mock.git", "mock/path", rev="abcdef1234" * 4, shallow=True
+            )
+        mock_rmtree.assert_called_once_with(os.path.normpath("mock/path"))
+
+    def test_clone_shallow_short_sha(self, mock_call):
+        """Verify a short SHA is not cloned shallowly."""
+        settings.CACHE_DISABLE = True
+        try:
+            git.clone("git", "mock.git", "mock/path", rev="abcdef1", shallow=True)
+            check_calls(mock_call, ["git clone mock.git mock/path"])
+        finally:
+            settings.CACHE_DISABLE = False
+
     def test_fetch(self, mock_call):
         """Verify the commands to fetch from a Git repository."""
         git.fetch("git", "mock.git", "mock/path")
@@ -72,6 +195,30 @@ class TestGit:
             [
                 "git remote set-url origin mock.git",
                 "git fetch --tags --force --prune origin mock-rev",
+            ],
+        )
+
+    def test_fetch_rev_shallow(self, mock_call):
+        """Verify a named revision is fetched without unrelated refs or history."""
+        git.fetch("git", "mock.git", "mock/path", "mock-rev", shallow=True)
+        check_calls(
+            mock_call,
+            [
+                "git remote set-url origin mock.git",
+                "git fetch --force --prune origin --depth=1 --filter=blob:none "
+                "+mock-rev:refs/remotes/origin/mock-rev",
+            ],
+        )
+
+    def test_fetch_rev_shallow_sha(self, mock_call):
+        """Verify a full SHA is fetched without unrelated refs or history."""
+        git.fetch("git", "mock.git", "mock/path", "abcdef1234" * 4, shallow=True)
+        check_calls(
+            mock_call,
+            [
+                "git remote set-url origin mock.git",
+                "git fetch --force --prune origin --depth=1 --filter=blob:none "
+                "+" + "abcdef1234" * 4 + ":refs/remotes/origin/" + "abcdef1234" * 4,
             ],
         )
 
