@@ -82,14 +82,14 @@ files = [
 
 [[package]]
 name = "astroid"
-version = "4.3.4"
+version = "4.4.1"
 description = "An abstract syntax tree for Python with inference support."
 optional = false
-python-versions = ">=3.10.0"
+python-versions = ">=3.11.0"
 groups = ["dev"]
 files = [
-    {file = "astroid-4.3.4-py3-none-any.whl", hash = "sha256:2bcd0d02648a443a4b818c952c3550091989daefac3c12d3b83b2289482e0818"},
-    {file = "astroid-4.3.4.tar.gz", hash = "sha256:d515a105722b72098bbe82d430d65e635f742b6cbac3bdfaf8b7c188b87c5e39"},
+    {file = "astroid-4.4.1-py3-none-any.whl", hash = "sha256:0f15267ff8cc4b99161b46e610303f600d2b0525dc1ff06e9d0f1d725b38f4e8"},
+    {file = "astroid-4.4.1.tar.gz", hash = "sha256:952df3bf8027f232a88cbb723d76add49f3f1a6a6876052489154b835095c82b"},
 ]
 
 [[package]]
@@ -1220,21 +1220,21 @@ packaging = ">=22.0"
 
 [[package]]
 name = "pylint"
-version = "4.1.5"
+version = "4.2.0"
 description = "python code static checker"
 optional = false
-python-versions = ">=3.10.0"
+python-versions = ">=3.11.0"
 groups = ["dev"]
 files = [
-    {file = "pylint-4.1.5-py3-none-any.whl", hash = "sha256:37de19e5e6c853c832ca6e7a619cecf4ba595fd4e27a4bbc576e8f29a09dcd8d"},
-    {file = "pylint-4.1.5.tar.gz", hash = "sha256:e6f1b42eefe7ac926ea0eb50f9528466610e6d77144a3e32357b992aa1adc6d5"},
+    {file = "pylint-4.2.0-py3-none-any.whl", hash = "sha256:a27a8965acb8192949c409a144dec02b59d33c274f9637be8aa0f01bc8a6aed5"},
+    {file = "pylint-4.2.0.tar.gz", hash = "sha256:6549f5534b6236aaa0848657a049b1a87cf95613f2bc7927aeb8301f744307d2"},
 ]
 
 [package.dependencies]
-astroid = ">=4.3.4,<=4.4"
+astroid = ">=4.4.1,<=4.5"
 colorama = {version = ">=0.4.5", markers = "sys_platform == \"win32\""}
 dill = [
-    {version = ">=0.3.6", markers = "python_version == \"3.11\""},
+    {version = ">=0.3.6", markers = "python_version < \"3.12\""},
     {version = ">=0.3.7", markers = "python_version >= \"3.12\""},
 ]
 isort = ">=5,!=5.13,<10"
@@ -2000,4 +2000,4 @@ watchmedo = ["PyYAML (>=3.10)"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11"
-content-hash = "ab32f64fcf5e54420a9c040d77e8d45c7f3bb8970f6af693c99077a8362b35ca"
+content-hash = "20ac8e84be87bfad418de15fcea9b675a258d6c26fd0116439b71d014f0f30b0"
