@@ -342,14 +342,14 @@ requests = ">=2.28,<3.0"
 
 [[package]]
 name = "datafiles"
-version = "2.6"
+version = "2.6.1"
 description = "File-based ORM for dataclasses."
 optional = false
 python-versions = "<4.0,>=3.11"
 groups = ["main"]
 files = [
-    {file = "datafiles-2.6-py3-none-any.whl", hash = "sha256:d06572269f664aeb5590b516c923ec976664ec410efce572809c461798fa12f9"},
-    {file = "datafiles-2.6.tar.gz", hash = "sha256:11af45ec55e0b5b29d2fd5e4ad5d4cde9c3bb61fd137d2c5a8231a3b3d2525b7"},
+    {file = "datafiles-2.6.1-py3-none-any.whl", hash = "sha256:7d47af90b940a2ceda8d8458a61bea96d6883082e18babe3f1b329edb5e327bc"},
+    {file = "datafiles-2.6.1.tar.gz", hash = "sha256:d4fac9e6a5ded01dceb720c8499e2352d9a2f3b5c58e5dde7aa8b46c8cb54fbc"},
 ]
 
 [package.dependencies]
