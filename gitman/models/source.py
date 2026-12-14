@@ -98,9 +98,7 @@ class Source:
             # Match `git clone` / git.py: basename of the URL, strip a trailing
             # ".git" only — keep any other dots (e.g. ctu-mrs.github.io).
             name = self.repo.rstrip("/").split("/")[-1]
-            if name.endswith(".git"):
-                name = name[: -len(".git")]
-            self.name = name
+            self.name = name.removesuffix(".git")
         else:
             self.name = str(self.name)
         self.type = self.type or "git"
