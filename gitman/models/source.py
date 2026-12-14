@@ -95,8 +95,6 @@ class Source:
 
     def __post_init__(self):
         if self.name is None:
-            # Match `git clone` / git.py: basename of the URL, strip a trailing
-            # ".git" only — keep any other dots (e.g. ctu-mrs.github.io).
             name = self.repo.rstrip("/").split("/")[-1]
             self.name = name.removesuffix(".git")
         else:
