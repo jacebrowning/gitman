@@ -1,5 +1,9 @@
 # Release Notes
 
+## 3.9.2 (2026-12-14)
+
+- Fixed handling of repositories with periods in their name.
+
 ## 3.9.1 (2026-11-11)
 
 - Fixed handling of missing `rev` in config files.
