@@ -88,7 +88,7 @@ def clone(
                 normpath,
                 "sparse-checkout",
                 "set",
-                *sanitize_sparse_paths(sparse_paths)
+                *sanitize_sparse_paths(sparse_paths),
             )
         if shallow:
             try:
