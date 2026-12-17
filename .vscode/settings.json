@@ -16,6 +16,9 @@
   },
   "python.defaultInterpreterPath": ".venv/bin/python",
   "editor.formatOnSave": true,
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter"
+  },
   "pylint.path": [
     ".venv/bin/pylint"
   ],

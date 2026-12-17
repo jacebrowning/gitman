@@ -142,6 +142,7 @@ def main(args=None):
     namespace.depth = None
     namespace.allow_dirty = True
     namespace.fetch = True
+    namespace.shallow = False
 
     # Configure logging
     common.configure_logging()

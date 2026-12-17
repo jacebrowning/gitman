@@ -51,6 +51,12 @@ def main(args=None, function=None):
         action="store_true",
         help="delete ignored files in dependencies",
     )
+    options.add_argument(
+        "-w",
+        "--shallow",
+        action="store_true",
+        help="clone and fetch only the required branch or tag history",
+    )
     options_group = options.add_mutually_exclusive_group()
     options_group.add_argument(
         "-F",
@@ -292,6 +298,7 @@ def _get_command(function, namespace):
             skip_changes=namespace.skip_changes,
             skip_scripts=namespace.no_scripts,
             skip_patches=namespace.no_patches,
+            shallow=namespace.shallow,
         )
         if namespace.command == "install":
             kwargs.update(

@@ -79,6 +79,7 @@ class TestInstall:
             skip_changes=False,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
             skip_default_group=False,
         )
 
@@ -98,6 +99,7 @@ class TestInstall:
             skip_scripts=False,
             skip_patches=False,
             skip_default_group=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.install")
@@ -116,6 +118,7 @@ class TestInstall:
             skip_scripts=False,
             skip_patches=False,
             skip_default_group=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.install")
@@ -134,6 +137,26 @@ class TestInstall:
             skip_scripts=False,
             skip_patches=False,
             skip_default_group=False,
+            shallow=False,
+        )
+
+    @patch("gitman.commands.install")
+    def test_install_shallow(self, mock_install):
+        """Verify shallow cloning can be enabled."""
+        cli.main(["install", "--shallow"])
+
+        mock_install.assert_called_once_with(
+            root=None,
+            depth=5,
+            force=False,
+            force_interactive=False,
+            fetch=False,
+            clean=False,
+            skip_changes=False,
+            skip_scripts=False,
+            skip_patches=False,
+            skip_default_group=False,
+            shallow=True,
         )
 
     @patch("gitman.commands.install")
@@ -152,6 +175,7 @@ class TestInstall:
             skip_scripts=False,
             skip_patches=False,
             skip_default_group=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.install")
@@ -172,6 +196,7 @@ class TestInstall:
             skip_scripts=False,
             skip_patches=False,
             skip_default_group=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.install")
@@ -189,6 +214,7 @@ class TestInstall:
             skip_changes=False,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
             skip_default_group=False,
         )
 
@@ -220,6 +246,26 @@ class TestUpdate:
             skip_changes=False,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
+        )
+
+    @patch("gitman.commands.update")
+    def test_update_shallow(self, mock_update):
+        """Verify shallow fetching can be enabled."""
+        cli.main(["update", "--shallow"])
+
+        mock_update.assert_called_once_with(
+            root=None,
+            depth=5,
+            force=False,
+            force_interactive=False,
+            clean=False,
+            recurse=False,
+            lock=None,
+            skip_changes=False,
+            skip_scripts=False,
+            skip_patches=False,
+            shallow=True,
         )
 
     @patch("gitman.commands.update")
@@ -238,6 +284,7 @@ class TestUpdate:
             skip_changes=False,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.update")
@@ -256,6 +303,7 @@ class TestUpdate:
             skip_changes=False,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.update")
@@ -274,6 +322,7 @@ class TestUpdate:
             skip_changes=True,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.update")
@@ -292,6 +341,7 @@ class TestUpdate:
             skip_changes=False,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.update")
@@ -310,6 +360,7 @@ class TestUpdate:
             skip_changes=False,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.update")
@@ -330,6 +381,7 @@ class TestUpdate:
             skip_changes=False,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
         )
 
     @patch("gitman.commands.update")
@@ -348,6 +400,7 @@ class TestUpdate:
             skip_changes=False,
             skip_scripts=False,
             skip_patches=False,
+            shallow=False,
         )
 
 

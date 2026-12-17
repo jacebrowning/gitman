@@ -124,6 +124,7 @@ class Source:
         fetch: bool = False,
         clean: bool = True,
         skip_changes: bool = False,
+        shallow: bool = False,
     ):
         """Ensure the source matches the specified revision."""
         log.info("Updating source files...")
@@ -144,6 +145,7 @@ class Source:
                 sparse_paths=self.sparse_paths,
                 rev=self.rev,
                 user_params=self._clone_params,
+                shallow=shallow,
             )
 
         # Enter the working tree
@@ -194,7 +196,7 @@ class Source:
 
         # Fetch the desired revision
         if fetch or git.is_fetch_required(self.type, self.rev):
-            git.fetch(self.type, self.repo, self.name, rev=self.rev)
+            git.fetch(self.type, self.repo, self.name, rev=self.rev, shallow=shallow)
 
         # Re-apply sparse-checkout paths in case they changed since initial clone
         if self.sparse_paths and self.sparse_paths[0]:
