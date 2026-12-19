@@ -12,7 +12,9 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
-          paths: [gitman]
+          paths: [.]
+          options:
+            show_source: false
 
 markdown_extensions:
   - codehilite
