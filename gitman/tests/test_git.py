@@ -123,16 +123,17 @@ class TestGit:
             rev="mock-revision",
             shallow=True,
         )
+        path = os.path.normpath("mock/path")
         check_calls(
             mock_call,
             [
-                "git -C mock/path init",
-                "git -C mock/path remote add origin mock.git",
-                "git -C mock/path sparse-checkout init --cone",
-                "git -C mock/path sparse-checkout set src",
-                "git -C mock/path fetch --depth=1 --filter=blob:none "
+                "git -C " + path + " init",
+                "git -C " + path + " remote add origin mock.git",
+                "git -C " + path + " sparse-checkout init --cone",
+                "git -C " + path + " sparse-checkout set src",
+                "git -C " + path + " fetch --depth=1 --filter=blob:none "
                 "origin +mock-revision:refs/remotes/origin/mock-revision",
-                "git -C mock/path checkout mock-revision",
+                "git -C " + path + " checkout mock-revision",
             ],
         )
 
@@ -140,17 +141,18 @@ class TestGit:
     def test_clone_shallow_sha(self, _, mock_call):
         """Verify a full SHA is fetched into a new repository."""
         git.clone("git", "mock.git", "mock/path", rev="abcdef1234" * 4, shallow=True)
+        path = os.path.normpath("mock/path")
         check_calls(
             mock_call,
             [
-                "git -C mock/path init",
-                "git -C mock/path remote add origin mock.git",
-                "git -C mock/path fetch --depth=1 --filter=blob:none "
+                "git -C " + path + " init",
+                "git -C " + path + " remote add origin mock.git",
+                "git -C " + path + " fetch --depth=1 --filter=blob:none "
                 "origin +"
                 + "abcdef1234" * 4
                 + ":refs/remotes/origin/"
                 + "abcdef1234" * 4,
-                "git -C mock/path checkout " + "abcdef1234" * 4,
+                "git -C " + path + " checkout " + "abcdef1234" * 4,
             ],
         )
 
@@ -172,7 +174,9 @@ class TestGit:
         settings.CACHE_DISABLE = True
         try:
             git.clone("git", "mock.git", "mock/path", rev="abcdef1", shallow=True)
-            check_calls(mock_call, ["git clone mock.git mock/path"])
+            check_calls(
+                mock_call, ["git clone mock.git " + os.path.normpath("mock/path")]
+            )
         finally:
             settings.CACHE_DISABLE = False
 
