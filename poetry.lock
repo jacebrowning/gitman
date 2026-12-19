@@ -2000,4 +2000,4 @@ watchmedo = ["PyYAML (>=3.10)"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11"
-content-hash = "20ac8e84be87bfad418de15fcea9b675a258d6c26fd0116439b71d014f0f30b0"
+content-hash = "ae8e1fe36cff09ae4e8db4d49612baec1d70d0364c8e68b0b275fd9860c8c4a8"
