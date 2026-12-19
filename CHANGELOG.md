@@ -1,6 +1,6 @@
 # Release Notes
 
-## 3.10 (unreleased)
+## 3.10 (2026-12-19)
 
 - Added `--shallow` option for minimally-sized clones.
 
