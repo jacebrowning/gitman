@@ -22,6 +22,20 @@ class TestSource:
         assert "bar" == source.name
         assert "main" == source.rev
 
+    @pytest.mark.parametrize(
+        "repo",
+        [
+            "https://github.com/ctu-mrs/ctu-mrs.github.io",
+            "https://github.com/ctu-mrs/ctu-mrs.github.io.git",
+            "https://github.com/ctu-mrs/ctu-mrs.github.io.git/",
+        ],
+    )
+    def test_init_name_keeps_dots_in_basename(self, repo):
+        """Verify inferred names keep dots (matching `git clone`)."""
+        source = Source(type="git", repo=repo, name=None)
+
+        assert "ctu-mrs.github.io" == source.name
+
     def test_init_name_as_path(self, tmp_path):
         """Verify the name can be a path."""
         source = Source(type="git", repo="http://example.com", name=tmp_path)

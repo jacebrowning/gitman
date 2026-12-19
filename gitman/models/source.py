@@ -95,7 +95,8 @@ class Source:
 
     def __post_init__(self):
         if self.name is None:
-            self.name = self.repo.split("/")[-1].split(".")[0]
+            name = self.repo.rstrip("/").split("/")[-1]
+            self.name = name.removesuffix(".git")
         else:
             self.name = str(self.name)
         self.rev = self.rev or "main"
