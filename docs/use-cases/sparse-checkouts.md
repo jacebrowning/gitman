@@ -18,3 +18,11 @@ clone will only contain the `fonts` directory and it's children.
   sparse_paths:
     - "fonts/*"
 ```
+
+## Combining with `--shallow`
+
+Running `gitman install --shallow` (or `update --shallow`) skips the cache and fetches only the latest commit of the
+configured branch, tag, or full commit SHA. Git then downloads just the file contents of the sparse paths (plus files in the repository
+root) instead of the whole repository. Other contents are fetched on demand if the sparse paths change later.
+Short SHAs and `branch@{date}` revisions fall back to the cache. If a server refuses to serve a single commit SHA,
+the command fails and `--shallow` has to be omitted.

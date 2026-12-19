@@ -25,6 +25,7 @@ class TestMain:
                 skip_scripts=False,
                 skip_patches=False,
                 skip_default_group=False,
+                shallow=False,
             ),
             call.install().__bool__(),  # command status check
         ] == mock_commands.mock_calls
@@ -48,6 +49,7 @@ class TestMain:
                 skip_changes=False,
                 skip_scripts=False,
                 skip_patches=False,
+                shallow=False,
             ),
             call.update().__bool__(),  # command status check
         ] == mock_commands.mock_calls
@@ -71,6 +73,7 @@ class TestMain:
                 skip_changes=False,
                 skip_scripts=False,
                 skip_patches=False,
+                shallow=False,
             ),
             call.update().__bool__(),  # command status check
         ] == mock_commands.mock_calls
@@ -94,6 +97,7 @@ class TestMain:
                 skip_changes=False,
                 skip_scripts=False,
                 skip_patches=False,
+                shallow=False,
             ),
             call.update().__bool__(),  # command status check
         ] == mock_commands.mock_calls
@@ -117,6 +121,7 @@ class TestMain:
                 skip_changes=True,
                 skip_scripts=False,
                 skip_patches=False,
+                shallow=False,
             ),
             call.update().__bool__(),  # command status check
         ] == mock_commands.mock_calls

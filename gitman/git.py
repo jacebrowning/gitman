@@ -11,6 +11,9 @@ from . import common, settings
 from .exceptions import ShellError
 from .shell import call, pwd
 
+SHALLOW_DEPTH = "--depth=1"
+SHALLOW_FILTER = "--filter=blob:none"
+
 
 def sanitize_sparse_paths(sparse_paths):
     """Strip trailing glob patterns for cone mode (e.g. 'src/*' -> 'src')."""
@@ -33,7 +36,8 @@ def clone(
     cache=settings.CACHE,
     sparse_paths=None,
     rev=None,
-    user_params=None
+    user_params=None,
+    shallow=False,
 ):
     """Clone a new Git repository."""
     log.debug("Creating a new repository...")
@@ -57,15 +61,19 @@ def clone(
     reference = os.path.join(cache, name + ".reference")
     sparse_paths_repo = repo if settings.CACHE_DISABLE else reference
 
-    if not settings.CACHE_DISABLE and not os.path.isdir(reference):
+    shallow = shallow and is_shallowable(rev)
+    sparse = sparse_paths and sparse_paths[0]
+
+    if not shallow and not settings.CACHE_DISABLE and not os.path.isdir(reference):
         git("clone", "--mirror", repo, reference, *user_params)
 
-    if sparse_paths and sparse_paths[0]:
+    # A SHA can't be cloned with `--branch`, so it is fetched into a new repository
+    if sparse or (shallow and is_sha(rev)):
         os.makedirs(normpath)
         git("-C", normpath, "init")
         git("-C", normpath, "remote", "add", "origin", repo)
 
-        if not settings.CACHE_DISABLE:
+        if not shallow and not settings.CACHE_DISABLE:
             with open(
                 "%s/%s/.git/objects/info/alternates" % (os.getcwd(), normpath),
                 "w",
@@ -73,16 +81,47 @@ def clone(
             ) as fd:
                 fd.write("%s/objects" % sparse_paths_repo)
 
-        git("-C", normpath, "sparse-checkout", "init", "--cone")
-        git(
-            "-C",
-            normpath,
-            "sparse-checkout",
-            "set",
-            *sanitize_sparse_paths(sparse_paths)
-        )
-        git("-C", normpath, "fetch", "origin")
+        if sparse:
+            git("-C", normpath, "sparse-checkout", "init", "--cone")
+            git(
+                "-C",
+                normpath,
+                "sparse-checkout",
+                "set",
+                *sanitize_sparse_paths(sparse_paths),
+            )
+        if shallow:
+            try:
+                git(
+                    "-C",
+                    normpath,
+                    "fetch",
+                    SHALLOW_DEPTH,
+                    SHALLOW_FILTER,
+                    "origin",
+                    f"+{rev}:refs/remotes/origin/{rev}",
+                )
+            except ShellError:
+                # Don't leave a half-initialized repository behind
+                shutil.rmtree(normpath)
+                raise
+        else:
+            git("-C", normpath, "fetch", "origin")
         git("-C", normpath, "checkout", rev)
+    elif shallow:
+        git(
+            "clone",
+            SHALLOW_DEPTH,
+            SHALLOW_FILTER,
+            "--single-branch",
+            "--branch",
+            rev,
+            repo,
+            normpath,
+            *user_params,
+        )
+        # Allow switching to other revisions later
+        git("-C", normpath, "remote", "set-branches", "origin", "*")
     elif settings.CACHE_DISABLE:
         git("clone", repo, normpath, *user_params)
     else:
@@ -121,17 +160,33 @@ def checkout(type, branch_name: str):
     git("checkout", branch_name)
 
 
-def is_sha(rev):
+def is_sha(rev, full=False):
     """Heuristically determine whether a revision corresponds to a commit SHA.
 
     Any sequence of 7 to 40 hexadecimal digits will be recognized as a
     commit SHA. The minimum of 7 digits is not an arbitrary choice, it
     is the default length for short SHAs in Git.
+
+    :param full: only recognize a full SHA of exactly 40 hexadecimal digits
     """
-    return re.match("^[0-9a-f]{7,40}$", rev) is not None
+    if not rev:
+        return False
+    is_hex = re.match("^[0-9a-f]{7,40}$", rev) is not None
+    return is_hex and (not full or len(rev) == 40)
 
 
-def fetch(type, repo, path, rev=None):  # pylint: disable=unused-argument
+def is_shallowable(rev):
+    """Determine whether a revision can be fetched on its own.
+
+    This is possible for branches, tags, and full SHAs, but not for short SHAs
+    or rev-parse strings.
+    """
+    if not rev or "@" in rev:
+        return False
+    return not is_sha(rev) or is_sha(rev, full=True)
+
+
+def fetch(type, repo, path, rev=None, shallow=False):  # pylint: disable=unused-argument
     """Fetch the latest changes from the remote repository."""
 
     if type == "git-svn":
@@ -142,13 +197,23 @@ def fetch(type, repo, path, rev=None):  # pylint: disable=unused-argument
 
     git("remote", "set-url", "origin", repo)
     args = ["fetch", "--tags", "--force", "--prune", "origin"]
+    shallow = shallow and is_shallowable(rev)
     if rev:
-        if is_sha(rev):
+        if is_sha(rev) and not shallow:
             pass  # fetch only works with a SHA if already present locally
         elif "@" in rev:
             pass  # fetch doesn't work with rev-parse
         else:
-            args.append(rev)
+            if shallow:
+                # `--tags` would download every tag with its commit and tree, even
+                # with a depth of 1. Without it, git still lists the remote tags
+                # but only keeps those that point at the fetched commit.
+                args.remove("--tags")
+                # Storing a tracking ref makes git follow tags and enables checkout
+                refspec = f"+{rev}:refs/remotes/origin/{rev}"
+                args.extend([SHALLOW_DEPTH, SHALLOW_FILTER, refspec])
+            else:
+                args.append(rev)
     git(*args)
 
 

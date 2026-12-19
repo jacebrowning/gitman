@@ -20,7 +20,8 @@ To clone/checkout the specified dependencies, call:
 
 ```python
 gitman.install(*names, root=None, depth=None,
-               force=False, fetch=False, clean=True skip_changes=False)
+               force=False, fetch=False, clean=True, skip_changes=False,
+               shallow=False)
 ```
 
 with optional arguments:
@@ -33,6 +34,7 @@ with optional arguments:
 - `fetch`: indicates the latest branches should always be fetched
 - `clean`: indicates untracked files should be deleted from dependencies
 - `skip_changes`: indicates dependencies with uncommitted changes should be skipped
+- `shallow`: indicates only the required revision should be cloned and fetched
 
 ## Update
 
@@ -40,7 +42,8 @@ If any of the dependencies track a branch (rather than a specific commit), the c
 
 ```python
 gitman.update(*names, root=None, depth=None, recurse=False,
-              force=False, clean=True, lock=None, skip_changes=False)
+              force=False, clean=True, lock=None, skip_changes=False,
+              shallow=False)
 ```
 
 with optional arguments:
@@ -54,6 +57,7 @@ with optional arguments:
 - `clean`: indicates untracked files should be deleted from dependencies
 - `lock`: indicates updated dependency versions should be recorded
 - `skip_changes`: indicates dependencies with uncommitted changes should be skipped
+- `shallow`: indicates only the required revision should be fetched
 
 ## List
 

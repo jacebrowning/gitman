@@ -63,6 +63,7 @@ def install(
     skip_default_group=False,
     skip_scripts=False,
     skip_patches=False,
+    shallow=False,
 ):
     """Install dependencies for a project.
 
@@ -83,6 +84,7 @@ def install(
      `*names` is empty
     - `skip_scripts`: indicates scripts should be skipped
     - `skip_patches`: indicates patches should be skipped
+    - `shallow`: indicates only the required revision should be cloned and fetched
     """
     log.info(
         "%sInstalling dependencies: %s",
@@ -114,6 +116,7 @@ def install(
             clean=clean,
             skip_changes=skip_changes,
             skip_default_group=skip_default_group,
+            shallow=shallow,
         )
         count += _count  # type: ignore
 
@@ -144,6 +147,7 @@ def update(
     skip_default_group=False,
     skip_scripts=False,
     skip_patches=False,
+    shallow=False,
 ):
     """Update dependencies for a project.
 
@@ -165,6 +169,7 @@ def update(
      `*names` is empty
     - `skip_scripts`: indicates scripts should be skipped
     - `skip_patches`: indicates patches should be skipped
+    - `shallow`: indicates only the required revision should be fetched
     """
     log.info(
         "%s dependencies%s: %s",
@@ -197,6 +202,7 @@ def update(
             clean=clean,
             skip_changes=skip_changes,
             skip_default_group=skip_default_group,
+            shallow=shallow,
         )
         count += _count  # type: ignore
 

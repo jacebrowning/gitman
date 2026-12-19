@@ -1,5 +1,9 @@
 # Release Notes
 
+## 3.10 (unreleased)
+
+- Added `--shallow` option for minimally-sized clones.
+
 ## 3.9.2 (2026-12-14)
 
 - Fixed handling of repositories with periods in their name.
