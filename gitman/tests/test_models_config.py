@@ -6,6 +6,7 @@ import pytest
 from expecter import expect
 
 from gitman.models import Config, Group, Source, load_config
+from gitman.models import config as config_module
 
 from .conftest import FILES
 
@@ -39,6 +40,19 @@ class TestConfig:
         config = Config("mock/root")
 
         assert os.path.normpath("mock/root/gitman.yml") == config.path
+
+    def test_get_dependencies_stops_at_config_cycle(self, tmp_path, monkeypatch):
+        """Verify a config that (transitively) contains itself terminates."""
+        config = Config(str(tmp_path), location=".")
+        config.sources = [Source(repo="https://example.com/repo.git", name="self")]
+        monkeypatch.setattr(config_module, "load_config", lambda search=False: config)
+        monkeypatch.setattr(
+            Source,
+            "identify",
+            lambda self, allow_dirty=True: ("path", "url", "hash"),
+        )
+
+        assert [("path", "url", "hash")] == list(config.get_dependencies())
 
     @pytest.mark.integration
     def test_install_and_list(self):

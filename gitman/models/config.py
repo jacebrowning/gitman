@@ -342,9 +342,18 @@ class Config:
         common.dedent()
 
     def get_dependencies(
-        self, depth: Optional[int] = None, allow_dirty: bool = True
+        self,
+        depth: Optional[int] = None,
+        allow_dirty: bool = True,
+        _visited: tuple = (),
     ) -> Iterator[Identity]:
         """Yield the path, repository, and hash of each dependency."""
+        config_path = os.path.realpath(self.path)
+        if config_path in _visited:
+            log.info("Skipped already-visited config: %s", config_path)
+            return
+        _visited = (*_visited, config_path)
+
         if not os.path.exists(self.location_path):
             return
 
@@ -366,6 +375,7 @@ class Config:
                 yield from config.get_dependencies(
                     depth=None if depth is None else max(0, depth - 1),
                     allow_dirty=allow_dirty,
+                    _visited=_visited,
                 )
                 common.dedent()
 
